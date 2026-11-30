@@ -1,0 +1,66 @@
+site_name: Trinity — Documentation DevOps
+site_description: Chaîne DevOps du projet Trinity (Docker, GitLab CI/CD, runner, déploiement sans coupure)
+docs_dir: docs
+site_dir: site
+
+nav:
+  - Accueil: index.md
+  - Architecture: ARCHITECTURE.md
+  - Pipeline CI/CD: PIPELINE.md
+  - Images Docker: DOCKER.md
+  - Tests: TESTS.md
+  - Runner GitLab: RUNNER.md
+  - Mise en place GitLab: SETUP.md
+
+theme:
+  name: material
+  language: fr
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-7
+        name: Passer en mode sombre
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-4
+        name: Passer en mode clair
+  features:
+    - navigation.instant
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - toc.follow
+    - search.highlight
+    - search.suggest
+    - content.code.copy
+
+plugins:
+  - search:
+      lang: fr
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+      # ancres avec accents, comme GitLab : les liens marchent sur le site ET dans le dépôt
+      slugify: !!python/object/apply:pymdownx.slugs.slugify
+        kwds:
+          case: lower
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
