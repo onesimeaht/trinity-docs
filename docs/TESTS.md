@@ -6,8 +6,11 @@
 | --- | --- | --- | --- |
 | Backend | chaque route de l'API : réponses, codes HTTP, validation, erreurs | Jest + Supertest | job `test-backend` |
 | Frontend | le site compile sans erreur | `vite build` | job `test-frontend` |
+| Backend + frontend | qualité du code | ESLint | jobs `lint-backend`, `lint-frontend` |
+| Dockerfiles | bonnes pratiques | Hadolint | job `lint-dockerfiles` |
+| Historique git | aucun secret commité | gitleaks | job `secret-scan` |
 
-Les tests tournent **à chaque push, sur toutes les branches**. Si un test échoue, le pipeline s'arrête :
+Les tests et les linters tournent **à chaque push, sur toutes les branches**. Si l'un d'eux échoue, le pipeline s'arrête :
 aucune image n'est construite et rien n'est déployé.
 
 ## 2. Une base de données simulée
@@ -77,3 +80,42 @@ test-backend:
   le message d'erreur.
 - Sur le job `test-backend` et dans les merge requests : le **pourcentage de couverture**.
 - `when: always` : le rapport est publié même quand un test échoue, c'est justement là qu'il est utile.
+
+## 6. Qualité du code : les linters
+
+En plus des tests, trois contrôles automatiques vérifient la **forme** du code. Ils ne lancent pas l'application :
+ils lisent les fichiers et signalent les erreurs probables.
+
+| Outil | Vérifie | Configuration | Job CI |
+| --- | --- | --- | --- |
+| **ESLint** | le JavaScript du backend (Node) | `backend/eslint.config.js` | `lint-backend` |
+| **ESLint** | le JavaScript/JSX du frontend (React) | `frontend/eslint.config.js` | `lint-frontend` |
+| **Hadolint** | les 4 Dockerfiles | options de la ligne de commande | `lint-dockerfiles` |
+| **gitleaks** | aucun secret dans l'historique git | options de la ligne de commande | `secret-scan` |
+
+Règles appliquées :
+
+- **ESLint** : les règles recommandées (`@eslint/js` recommended) : variables inutilisées, variables non déclarées,
+  code inaccessible… Une exception : Express impose la signature `(err, req, res, next)`, donc `req` et `next` peuvent
+  rester inutilisés.
+- **Hadolint** : seules les **erreurs** bloquent le pipeline ; les avertissements sont affichés mais acceptés.
+
+Le linter a déjà servi : il a trouvé un import inutile (`React` dans `frontend/src/main.jsx`, inutile avec le
+runtime JSX automatique de Vite), qui a été supprimé.
+
+### Lancer les linters en local
+
+```bash
+cd backend  && npm run lint      # ESLint backend
+cd frontend && npm run lint      # ESLint frontend
+npx eslint . --fix               # corrige automatiquement ce qui peut l'être
+
+# Hadolint (depuis la racine du projet)
+docker run --rm -v "$PWD:/w" -w /w hadolint/hadolint:v2.12.0-debian \
+  hadolint --failure-threshold error backend/Dockerfile.* frontend/Dockerfile.*
+```
+
+### Sur GitHub aussi
+
+Le dépôt miroir GitHub a son propre workflow, `.github/workflows/lint.yml`, qui lance les mêmes contrôles (ESLint
+backend et frontend, Hadolint) à chaque push et à chaque pull request.

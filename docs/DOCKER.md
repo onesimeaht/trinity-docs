@@ -116,7 +116,8 @@ les modules installés dans l'image.
 
 ```bash
 # Développement
-cp .env.example .env                       # une seule fois, puis changer le mot de passe
+# une seule fois : crée .env avec un mot de passe aléatoire
+printf 'POSTGRES_USER=trinity\nPOSTGRES_PASSWORD=%s\nPOSTGRES_DB=trinity\n' "$(openssl rand -hex 16)" > .env
 docker compose up --build                  # lance db + backend + frontend
 docker compose logs -f backend             # suivre les logs de l'API
 docker compose down                        # tout arrêter (les données restent)
@@ -133,6 +134,6 @@ docker build -t trinity-frontend:prod -f frontend/Dockerfile.prod frontend
 | --- | --- | --- |
 | `sh: nodemon: not found` ou `vite: not found` | `npm install` n'a rien pu télécharger pendant le build (réseau), ou anciens volumes `node_modules` vides | réparer le réseau, puis `docker compose build --no-cache` et `docker compose up -d --force-recreate --renew-anon-volumes` |
 | `npm error Exit handler never called!` pendant le build | les conteneurs n'ont pas de DNS ou d'IPv6 fonctionnel (fréquent sous WSL) | `wsl --shutdown` depuis PowerShell, puis vérifier : `docker run --rm alpine nslookup registry.npmjs.org` |
-| `copie .env.example en .env` | fichier `.env` absent | `cp .env.example .env` |
+| `copie .env.example en .env` | fichier `.env` absent | le créer (voir « Commandes utiles » ci-dessus) |
 | Le site affiche « API injoignable » | le backend n'a pas démarré | `docker compose logs backend` |
 | `port is already allocated` | un autre programme utilise 3000 ou 5173 | arrêter l'autre programme, ou changer le port à gauche dans `ports:` |

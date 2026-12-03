@@ -13,6 +13,7 @@
 | Backend | Node.js + Express | API REST simple, même langage (JavaScript) que le frontend : toute l'équipe peut intervenir partout | Spring Boot, Django : une 2ᵉ langue à maîtriser, images plus lourdes |
 | Base | PostgreSQL 16 | Base relationnelle fiable pour des données liées : produits, stocks, ventes, commandes | MongoDB : moins adapté à des données très reliées entre elles |
 | Tests | Jest + Supertest | Testent l'API sans vraie base → rapides, marchent dans la CI, export JUnit lisible par GitLab | Tests avec une vraie base : plus lents, une dépendance de plus dans la CI |
+| Qualité / sécurité | ESLint, Hadolint, gitleaks | Erreurs de code, Dockerfiles mal écrits et secrets détectés automatiquement à chaque push | Revue manuelle seule : lente et faillible |
 | Conteneurs | Docker + Docker Compose | Même environnement partout : PC, CI, serveur. Compose suffit pour une seule machine | Kubernetes : trop lourd pour une VM et un projet de cette taille |
 | CI/CD | GitLab CI | Imposé par le sujet ; code, pipeline, registre d'images et environnements au même endroit | GitHub Actions, Jenkins : un outil de plus à héberger ou connecter |
 | Porte d'entrée | Nginx | Répartit les visiteurs entre les conteneurs → mise à jour sans coupure ; sert aussi le frontend compilé | Traefik : plus de configuration pour le même résultat ici |
@@ -30,7 +31,6 @@ trinity-app/
 ├── docker-compose.prod.yml  # PROD : lance l'app sur le serveur (images construites par GitLab)
 ├── proxy.conf               # réglage de la porte d'entrée Nginx (prod)
 ├── deploy.sh                # script de mise à jour sans coupure (lancé sur le serveur)
-├── .env.example             # modèle pour les mots de passe (le vrai .env n'est jamais dans git)
 ├── backend/
 │   ├── Dockerfile.dev / Dockerfile.prod
 │   ├── src/        app.js (routes), db.js (connexion), server.js (démarrage)
@@ -96,10 +96,13 @@ version. GitLab relance son déploiement, toujours sans coupure.
 
 | Risque | Ce qu'on fait |
 | --- | --- |
-| Mot de passe dans git | Aucun : le code lit les variables d'environnement, `.env` est dans `.gitignore` |
+| Mot de passe dans git | Aucun : le code lit les variables d'environnement ; `.env` et tous les `.env*` sont dans `.gitignore` |
+| Secret commité par erreur | Le job `secret-scan` (gitleaks) analyse **tout l'historique** à chaque push et bloque le pipeline s'il trouve un secret |
+| Variable mal configurée | Le job de déploiement refuse de continuer si la clé SSH ou `ENV_FILE` ne sont pas de type *File* |
 | Mot de passe dans le pipeline | Stocké dans GitLab (*Settings > CI/CD > Variables*), en **protected** : seules `dev` et `main` y ont accès |
 | Mot de passe sur le serveur | Fichier `.env` dans le dossier de l'app |
 | Connexion au serveur | Clé SSH dédiée, empreinte du serveur vérifiée (`SSH_KNOWN_HOSTS`) |
 | Accès aux images | Jeton temporaire de GitLab (`CI_JOB_TOKEN`), valable uniquement pendant le job |
 | Attaques | Seul le proxy est exposé ; images légères ; backend lancé sans droits root |
-| Code cassé en prod | Le déploiement n'a lieu que si les tests passent ; `dev` et `main` sont protégées |
+| Code cassé en prod | Le déploiement n'a lieu que si les tests et les linters passent ; `dev` et `main` sont protégées |
+| Image mal construite | Hadolint vérifie les Dockerfiles (versions, utilisateur, bonnes pratiques) |

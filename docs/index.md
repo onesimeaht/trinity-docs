@@ -33,7 +33,8 @@ flowchart LR
 Prérequis : Docker et Docker Compose.
 
 ```bash
-cp .env.example .env        # puis changer POSTGRES_PASSWORD
+# crée le fichier .env (jamais commité) avec un mot de passe aléatoire
+printf 'POSTGRES_USER=trinity\nPOSTGRES_PASSWORD=%s\nPOSTGRES_DB=trinity\n' "$(openssl rand -hex 16)" > .env
 docker compose up --build
 ```
 
@@ -61,9 +62,17 @@ cd backend && npm install && npm test
 Tout passe par des variables d'environnement : `PORT`, `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`.
 Aucun mot de passe n'est écrit dans le dépôt : en local il vient de `.env`, sur les serveurs des variables CI/CD GitLab.
 
-## Consulter cette documentation en local
+## À propos de cette documentation
+
+- **En ligne** : <https://onesimeaht.github.io/trinity-docs/>
+- **Construite avec** MkDocs Material, à partir des fichiers Markdown du dossier `docs/`.
+- **Publiée automatiquement** : à chaque push sur `main` du dépôt de documentation, un workflow GitHub Actions
+  (`.github/workflows/docs.yml`) construit le site en mode strict (un lien cassé bloque la publication) puis le
+  déploie sur GitHub Pages.
+
+Pour la consulter en local :
 
 ```bash
-pip install mkdocs-material
+pip install -r requirements.txt
 mkdocs serve                # http://127.0.0.1:8000
 ```
