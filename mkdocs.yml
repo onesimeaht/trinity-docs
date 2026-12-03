@@ -5,6 +5,7 @@ site_dir: site
 
 nav:
   - Accueil: index.md
+  - Installation: INSTALLATION.md
   - Architecture: ARCHITECTURE.md
   - Pipeline CI/CD: PIPELINE.md
   - Images Docker: DOCKER.md

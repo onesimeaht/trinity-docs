@@ -20,6 +20,7 @@ flowchart LR
 
 | Page | Contenu |
 | --- | --- |
+| [Installation](INSTALLATION.md) | Installer en local (avec ou sans Docker) ou sur le serveur (staging, production) |
 | [Architecture](ARCHITECTURE.md) | Choix techniques et justification, structure, différences dev/prod, zero downtime, sécurité |
 | [Pipeline CI/CD](PIPELINE.md) | Schémas complets du pipeline, déclencheurs, détail de chaque job et du déploiement |
 | [Images Docker](DOCKER.md) | Dockerfiles dev et prod expliqués, fichiers Compose, commandes, dépannage |
